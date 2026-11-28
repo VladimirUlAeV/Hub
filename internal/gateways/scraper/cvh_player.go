@@ -15,7 +15,7 @@ type items struct{
 	VoiceStudio string`json:"voiceStudio"`
 	VoiceType string `json:"voiceType"` 
 	Season int `json:"season"`
-	Episod int `json:"episod"`
+	Episod int `json:"episode"`
 }
 
 type episodesJson struct{
