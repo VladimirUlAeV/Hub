@@ -30,7 +30,7 @@ type videoM3u8 struct{
 	} `json:"sources"`
 }
 
-func CvhPlayerEpisodesParse(c *http.Client, url string, refer string, ctx context.Context)(*[]entities.Season ,error){
+func CvhPlayerEpisodesParse(c *http.Client, url string, refer string, ctx context.Context)([]*entities.Season ,error){
 	r, err := http.NewRequestWithContext(ctx, http.MethodGet, url, nil)
 	if err != nil{
 		return nil, err
@@ -58,8 +58,8 @@ func CvhPlayerEpisodesParse(c *http.Client, url string, refer string, ctx contex
 		return nil, err
 	}
 	
-	var allSeason []entities.Season
-	var actualSeason entities.Season
+	var allSeason []*entities.Season
+	var actualSeason *entities.Season
 	countSeasons := -1
 	for _, item := range episodesData.Items {
 		if item.Season != countSeasons{
@@ -73,7 +73,7 @@ func CvhPlayerEpisodesParse(c *http.Client, url string, refer string, ctx contex
 				}
 			}
 			if !found{
-				actualSeason = entities.NewSeason(item.Season, make(map[string]entities.VoiceStudio))
+				actualSeason = entities.NewSeason(item.Season, nil)
 				allSeason = append(allSeason, actualSeason)
 			}
 		
@@ -84,16 +84,16 @@ func CvhPlayerEpisodesParse(c *http.Client, url string, refer string, ctx contex
 			voice = item.VoiceType
 		}
 
-		voiceStudio, ok := actualSeason.VoiceType[voice]
+		voiceStudio, ok := actualSeason.VoiceTypes[voice]
 		if !ok {
-			voiceStudio = entities.NewVoiceStudio(make(map[string]entities.Player))
-			actualSeason.VoiceType[voice] = voiceStudio
+			voiceStudio = entities.NewVoiceStudio(nil)
+			actualSeason.VoiceTypes[voice] = voiceStudio
 		}
 
-		player, ok := voiceStudio.Player["CVH"]
+		player, ok := voiceStudio.Players["CVH"]
 		if !ok{
-			player = entities.NewPlayer(2, make(map[int]string))
-			voiceStudio.Player["CVH"] = player
+			player = entities.NewPlayer(2, nil)
+			voiceStudio.Players["CVH"] = player
 		}
 		
 		if _, ok = player.Episodes[item.Episod]; !ok{
@@ -102,7 +102,7 @@ func CvhPlayerEpisodesParse(c *http.Client, url string, refer string, ctx contex
 	}
 	
 	
-	return &allSeason, nil
+	return allSeason, nil
 }
 
 func CvhPlayerVideoThread(refer string, idVideo string ,c * http.Client, ctx context.Context)(string, error){
